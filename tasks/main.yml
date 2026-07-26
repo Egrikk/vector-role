@@ -1,0 +1,27 @@
+---
+
+- name: Install Vector (Debian/Ubuntu)
+  ansible.builtin.apt:
+    name: vector
+    state: present
+    update_cache: true
+  when: ansible_os_family == "Debian"
+
+- name: Create Vector config directory
+  ansible.builtin.file:
+    path: /etc/vector
+    state: directory
+    mode: "0755"
+
+- name: Deploy Vector config
+  ansible.builtin.template:
+    src: vector.toml.j2
+    dest: /etc/vector/vector.toml
+    mode: "0644"
+  notify: restart vector
+
+- name: Ensure Vector is running
+  ansible.builtin.service:
+    name: vector
+    state: started
+    enabled: true

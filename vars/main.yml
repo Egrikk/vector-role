@@ -1,0 +1,5 @@
+---
+
+vector_service_name: vector
+vector_config_path: /etc/vector/vector.toml
+vector_config_template: vector.toml.j2

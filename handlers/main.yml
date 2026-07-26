@@ -1,0 +1,7 @@
+---
+# handlers/main.yml для vector-role
+
+- name: restart vector
+  ansible.builtin.service:
+    name: "{{ vector_service_name }}"
+    state: restarted

@@ -1,0 +1,31 @@
+# {{ ansible_managed }}
+
+data_dir = "{{ vector_data_dir }}"
+
+# Log level
+log = "{{ vector_log_level }}"
+
+# Sources
+{% for src in vector_sources %}
+[source.{{ src.name | replace('-', '_') }}]
+type = "{{ src.type }}"
+{% if src.type == 'stdin' %}
+{% endif %}
+{% endfor %}
+
+{% for sink in vector_sinks %}
+[sink.{{ sink.name | replace('-', '_') }}]
+type = "{{ sink.type }}"
+inputs = [{% for inp in sink.inputs %}"{{ inp }}"{% if not loop.last %}, {% endif %}{% endfor %}]
+
+{% if sink.type == 'console' %}
+target = "stdout"
+{% endif %}
+
+{% if sink.type == 'clickhouse' %}
+host = "{{ sink.host | default('localhost:' ~ vector_listen_port) }}"
+table = "{{ sink.table | default('logs') }}"
+database = "{{ sink.database | default('default') }}"
+{% endif %}
+
+{% endfor %}
